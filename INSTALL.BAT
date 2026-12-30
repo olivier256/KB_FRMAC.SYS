@@ -1,0 +1,17 @@
+@ECHO OFF
+REM INSTALL.BAT - copie les deux pilotes, seulement si VERIF les accepte.
+REM Lance par NMK INSTALL : NMK, lui, ne s'arrete pas quand un test echoue.
+IF "%1"=="" GOTO USAGE
+VERIF FRMAC.SYS
+IF ERRORLEVEL 1 GOTO FAILED
+VERIF /N FRMACN.SYS
+IF ERRORLEVEL 1 GOTO FAILED
+COPY FRMAC.SYS %1
+COPY FRMACN.SYS %1
+GOTO END
+:USAGE
+ECHO INSTALL REPERTOIRE
+GOTO END
+:FAILED
+ECHO Rien n'a ete copie.
+:END

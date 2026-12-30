@@ -1,71 +1,92 @@
-FRMAC.SYS - clavier AZERTY Mac pour KEYB (MS-DOS 6.22)
-=======================================================
+# KB_FRMAC.SYS
 
-Fichiers
---------
-FRMAC.SYS    a utiliser en premier (touches @# et <> echangees, cas
-             habituel des Mac ISO sous QEMU/UTM)
-FRMACN.SYS   meme table sans echange, si @ et < sortent inverses
-FRMAC.ASM    source (derive de KDFNOW.ASM et KDFFR189.ASM, MS-DOS 4.0, MIT)
-INC\         includes de MS-DOS 4.0 (KEYBMAC.INC legerement adapte)
-VERIF.PY     verification de structure et simulation des touches
+A French Mac keyboard for MS-DOS: type what is printed on the keys of an Apple AZERTY keyboard, in an emulator such as UTM, QEMU or 86Box.
 
-Installation
-------------
-1. Copier FRMAC.SYS dans C:\DOS.
-2. Remplacer la ligne KEYB actuelle (AUTOEXEC.BAT ou INSTALL= dans
-   CONFIG.SYS) par :
+These files are not device drivers: they replace `KEYBOARD.SYS`, the data file read by the `KEYB` command of MS-DOS.
 
-     KEYB FR,850,C:\DOS\FRMAC.SYS /ID:189
+## Installation
 
-3. Dans Karabiner-Elements, desactiver pour UTM toute regle qui
-   transforme le clavier Mac en clavier PC (rangee du haut, < >, etc.).
-   Sinon les touches seraient converties deux fois. Les regles de
-   navigation (fleches, Cmd+C/V pour Word) peuvent rester.
+| File | Use it when |
+|---|---|
+| `FRMAC.SYS` | The emulator swaps the `@ #` and `< >` keys, as European Macs do |
+| `FRMACN.SYS` | It does not swap them |
 
-Test rapide : taper @ # < > & e accent aigu ( paragraphe e grave ! c cedille
-a grave ) - $ * u grave % = + , ? ; . : / puis ^e, Maj+^i, `a, Option+n n.
-Si KEYB repond que le fichier de definition est non valide, me le signaler :
-le format est celui de MS-DOS 4.0 et n'a pas encore ete essaye sur un KEYB 6.22.
+If `@` and `<` are exchanged when you type, use the other file. Copy it to `C:\DOS`.
 
-Correspondance
---------------
-Niveaux 1 et 2 : legendes du clavier Mac (& e " ' ( paragraphe e ! c a ) -,
-  $ *, u %, ` (morte) et livre, @ #, < >, , ? ; . : / = +).
-Verr. Maj : majuscules, et E aigu, E grave, C cedille, A grave, U grave
-  sur leurs touches (au lieu des chiffres).
-Option droite : { } e-trema guillemet-ouvrant ! renverse C-cedille pied-de-mouche
-  o-barre ae e-circ i-circ o-ordinal f-crosse non micro eszett copyright
-  marque-deposee division, et tilde mort (Option+N).
-Maj + Option droite : [ ] | \ guillemet-fermant O-barre AE cent ? renverse
-  plus-ou-moins.
-Option gauche : reste la touche Alt (menus de Word).
-Touches mortes : ^ et trema, accent grave, tilde.
+In `CONFIG.SYS`:
 
-Limites
--------
-- Les caracteres absents de la page 850 (euro, oe, points de suspension,
-  tirets longs, differents, etc.) ne sont pas disponibles.
-- Une combinaison Option droite non definie se comporte comme Alt+touche.
+```
+COUNTRY=033,850,C:\DOS\COUNTRY.SYS
+DEVICEHIGH=C:\DOS\DISPLAY.SYS CON=(EGA,,1)
+```
 
-Reassemblage
-------------
-Borland Turbo Assembler (2.0 ou plus) :
-  tasm /iINC FRMAC.ASM
-  tlink /t FRMAC.OBJ
-  ren FRMAC.COM FRMAC.SYS
+In `AUTOEXEC.BAT`, in place of the current `KEYB` line:
 
-  tasm /iINC /dMAC_SWAP=0 FRMAC.ASM,FRMACN.OBJ
-  tlink /t FRMACN.OBJ
-  ren FRMACN.COM FRMACN.SYS
+```
+MODE CON CODEPAGE PREPARE=((850) C:\DOS\EGA.CPI)
+MODE CON CODEPAGE SELECT=850
+LH KEYB FR,,C:\DOS\FRMAC.SYS
+```
 
-TLINK peut afficher un avertissement sans consequence ; le fichier .COM
-produit doit faire 1157 octets et commencer par l'octet FF suivi de "KEYB".
+If `KEYB` says that it cannot create its table in memory, remove `LH`.
 
-MASM 5.1 : masm /IINC FRMAC;  link FRMAC;  exe2bin FRMAC FRMAC.SYS
-JWasm    : jwasm -bin -Iinc -Fo=FRMAC.SYS FRMAC.ASM
+If you use Karabiner-Elements, turn off any rule that turns the Mac keyboard into a PC one for the emulator, or keys will be converted twice.
 
-Le source est assemble a l'origine 100h (format .COM) et tous les pointeurs
-internes sont relatifs a FILE_START, d'ou un resultat identique avec chaque
-outil. Dans INC\KEYBMAC.INC, les macros OPTION et GOTO de Microsoft sont
-renommees KOPTION et KGOTO (GOTO est un mot reserve de TASM, OPTION de MASM 6).
+## Keys
+
+| Keys | Result |
+|---|---|
+| Alone, or with Shift | What is printed on the key |
+| Caps Lock | Capitals, and É È Ç À Ù on the top row, as on a Mac |
+| Right Option | `{ }` ë « ¡ Ç ¶ ø æ ê ® º î ƒ ¬ µ © ß ÷ |
+| Shift + right Option | `[ ]` `\|` `\` » Ø Æ ¢ ¿ ± |
+| Left Option | Alt, for menus |
+
+Dead keys: `^`, `¨`, `` ` `` and, with right Option + N, `~`.
+
+Characters missing from the code page, such as € or œ, cannot be typed. Code page 437 also works, with fewer accented capitals.
+
+## Building
+
+With MASM 6.0 and Microsoft C 6.0, in the source directory:
+
+| Command | Effect |
+|---|---|
+| `NMK` | Builds everything |
+| `NMK TEST` | Checks both files |
+| `NMK INSTALL` | Checks both files, then copies them to `C:\DOS` |
+| `NMK INSTALL DEST=D:\` | Copies them elsewhere |
+| `NMK CLEAN` | Deletes what was built |
+
+`NMAKE` works too, but leaves less memory for the compiler. Unlike `NMAKE`, `NMK` goes on after an error: read the end of its output. `NMK INSTALL` is safe either way, and copies nothing if a check fails.
+
+| File | Contents |
+|---|---|
+| `FRMAC.ASM` | The keyboard: layout, dead keys, Shift and Option logic |
+| `KEYBDEF.INC` | Macros that write the format expected by `KEYB` |
+| `VERIF.C` | The checking program |
+| `INSTALL.BAT` | Used by `NMK INSTALL` |
+
+## Changing a key
+
+Edit its line in `FRMAC.ASM`:
+
+```asm
+        beginKeys THIRD_SHIFT           ; right Option
+        key     K_5, '{'
+```
+
+Then make the same change in the `layout[]` table of `VERIF.C`. That table is written separately on purpose: a slip in one of them shows up in `NMK TEST`.
+
+## Checking
+
+`VERIF` reads a file the way `KEYB` does, without installing it. It checks every length and address, runs the state logic for all 127 key codes in both code pages, and compares the result with the expected layout. The exit code is 0 if everything is right.
+
+```
+C:\>VERIF /T FRMAC.SYS          also shows the table of keys
+C:\>VERIF /N FRMACN.SYS         for the version without the swap
+```
+
+## License
+
+Derived from `KDFNOW.ASM` and `KDFFR189.ASM`, from the MS-DOS 4.0 sources, (c) Microsoft Corporation, MIT license.

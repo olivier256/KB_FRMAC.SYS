@@ -1,0 +1,8 @@
+OBJ/
+*.OBJ
+*.MAP
+*.LOG
+*.TMP
+*.zip
+PWB.SHL
+.DS_Store

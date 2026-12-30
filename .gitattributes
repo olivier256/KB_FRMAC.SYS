@@ -1,0 +1,8 @@
+# Fins de ligne DOS (CR+LF), meme sur Mac
+*.C      text eol=crlf
+*.ASM    text eol=crlf
+*.INC    text eol=crlf
+*.BAT    text eol=crlf
+MAKEFILE text eol=crlf
+*.SYS    binary
+*.EXE    binary

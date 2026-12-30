@@ -1,0 +1,50 @@
+# FRMAC - MASM 6.0, Microsoft C 6.0 et NMAKE (ou NMK, plus leger)
+#
+#   NMK             fabrique tout
+#   NMK TEST        verifie les deux pilotes
+#   NMK INSTALL     verifie, puis copie les pilotes dans C:\DOS
+#   NMK CLEAN       efface ce qui a ete fabrique
+#
+# FRMAC.SYS et FRMACN.SYS viennent du meme source :
+#   MAC_SWAP=1 : touches @ et < echangees     MAC_SWAP=0 : a leur place
+# Ce ne sont que des donnees : LINK /TINY les ecrit telles quelles.
+#
+# NMK continue apres une erreur, NMAKE s'arrete : lire la fin de NMK TEST.
+
+DEST = C:\DOS
+
+ALL: FOLDER FRMAC.SYS FRMACN.SYS VERIF.EXE
+
+FOLDER:
+	if not exist OBJ\NUL md OBJ
+
+FRMAC.SYS: OBJ\FRMAC.OBJ
+	link /TINY /NOD OBJ\FRMAC, FRMAC.SYS, NUL;
+
+FRMACN.SYS: OBJ\FRMACN.OBJ
+	link /TINY /NOD OBJ\FRMACN, FRMACN.SYS, NUL;
+
+VERIF.EXE: OBJ\VERIF.OBJ
+	link /NOI /STACK:4096 OBJ\VERIF, VERIF.EXE, NUL;
+
+OBJ\FRMAC.OBJ: FRMAC.ASM KEYBDEF.INC
+	ml /c /W3 /WX /DMAC_SWAP=1 /FoOBJ\FRMAC.OBJ FRMAC.ASM
+
+OBJ\FRMACN.OBJ: FRMAC.ASM KEYBDEF.INC
+	ml /c /W3 /WX /DMAC_SWAP=0 /FoOBJ\FRMACN.OBJ FRMAC.ASM
+
+OBJ\VERIF.OBJ: VERIF.C
+	cl /c /AS /W4 /WX /Os /FPi87 /FoOBJ\VERIF.OBJ VERIF.C
+
+TEST: ALL
+	VERIF FRMAC.SYS
+	VERIF /N FRMACN.SYS
+
+INSTALL: ALL
+	$(COMSPEC) /c INSTALL.BAT $(DEST)
+
+CLEAN:
+	if exist OBJ\*.OBJ del OBJ\*.OBJ
+	if exist FRMAC.SYS del FRMAC.SYS
+	if exist FRMACN.SYS del FRMACN.SYS
+	if exist VERIF.EXE del VERIF.EXE
