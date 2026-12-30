@@ -1,26 +1,28 @@
 # KB_FRMAC.SYS
 
-A French Mac keyboard for MS-DOS: type what is printed on the keys of an Apple AZERTY keyboard, in an emulator such as UTM, QEMU or 86Box.
+Un clavier AZERTY de Mac pour MS-DOS : dans un émulateur comme UTM, QEMU ou 86Box, chaque touche tape ce qui est gravé dessus.
 
-These files are not device drivers: they replace `KEYBOARD.SYS`, the data file read by the `KEYB` command of MS-DOS.
+Ce ne sont pas des pilotes de périphérique : ces fichiers remplacent `KEYBOARD.SYS`, le fichier de données que lit la commande `KEYB` de MS-DOS.
 
 ## Installation
 
-| File | Use it when |
+Les fichiers prêts à l'emploi sont dans la [dernière release](https://github.com/olivier256/KB_FRMAC.SYS/releases/latest).
+
+| Fichier | À utiliser quand |
 |---|---|
-| `FRMAC.SYS` | The emulator swaps the `@ #` and `< >` keys, as European Macs do |
-| `FRMACN.SYS` | It does not swap them |
+| `FRMAC.SYS` | L'émulateur échange les touches `@ #` et `< >`, comme le font les Mac européens |
+| `FRMACN.SYS` | Il ne les échange pas |
 
-If `@` and `<` are exchanged when you type, use the other file. Copy it to `C:\DOS`.
+Si `@` et `<` sont inversés quand vous tapez, prenez l'autre fichier. Copiez-le dans `C:\DOS`.
 
-In `CONFIG.SYS`:
+Dans `CONFIG.SYS` :
 
 ```
 COUNTRY=033,850,C:\DOS\COUNTRY.SYS
 DEVICEHIGH=C:\DOS\DISPLAY.SYS CON=(EGA,,1)
 ```
 
-In `AUTOEXEC.BAT`, in place of the current `KEYB` line:
+Dans `AUTOEXEC.BAT`, à la place de la ligne `KEYB` actuelle :
 
 ```
 MODE CON CODEPAGE PREPARE=((850) C:\DOS\EGA.CPI)
@@ -28,65 +30,65 @@ MODE CON CODEPAGE SELECT=850
 LH KEYB FR,,C:\DOS\FRMAC.SYS
 ```
 
-If `KEYB` says that it cannot create its table in memory, remove `LH`.
+Si DOS affiche « Impossible de créer la table KEYB en mémoire », retirez `LH`.
 
-If you use Karabiner-Elements, turn off any rule that turns the Mac keyboard into a PC one for the emulator, or keys will be converted twice.
+Si vous utilisez Karabiner-Elements, désactivez pour l'émulateur toute règle qui transforme le clavier Mac en clavier PC. Sinon, les touches seraient converties deux fois.
 
-## Keys
+## Les touches
 
-| Keys | Result |
+| Touches | Résultat |
 |---|---|
-| Alone, or with Shift | What is printed on the key |
-| Caps Lock | Capitals, and É È Ç À Ù on the top row, as on a Mac |
-| Right Option | `{ }` ë « ¡ Ç ¶ ø æ ê ® º î ƒ ¬ µ © ß ÷ |
-| Shift + right Option | `[ ]` `\|` `\` » Ø Æ ¢ ¿ ± |
-| Left Option | Alt, for menus |
+| Seule, ou avec Maj | Ce qui est gravé sur la touche |
+| Verr. Maj | Majuscules, et É È Ç À Ù à la place de é è ç à ù, comme sur un Mac |
+| Option droite | `{ }` ë « ¡ Ç ¶ ø æ ê ® º î ƒ ¬ µ © ß ÷ |
+| Maj + Option droite | `[ ]` `\|` `\` » Ø Æ ¢ ¿ ± |
+| Option gauche | Alt, pour les menus |
 
-Dead keys: `^`, `¨`, `` ` `` and, with right Option + N, `~`.
+Touches mortes : `^`, `¨`, `` ` `` et, avec Option droite + N, `~`.
 
-Characters missing from the code page, such as € or œ, cannot be typed. Code page 437 also works, with fewer accented capitals.
+Les caractères absents de la page de codes, comme € ou œ, ne peuvent pas être tapés. La page de codes 437 fonctionne aussi, avec moins de majuscules accentuées.
 
-## Building
+## Compilation
 
-With MASM 6.0 and Microsoft C 6.0, in the source directory:
+Avec MASM 6.0 et Microsoft C 6.0, dans le répertoire des sources :
 
-| Command | Effect |
+| Commande | Effet |
 |---|---|
-| `NMK` | Builds everything |
-| `NMK TEST` | Checks both files |
-| `NMK INSTALL` | Checks both files, then copies them to `C:\DOS` |
-| `NMK INSTALL DEST=D:\` | Copies them elsewhere |
-| `NMK CLEAN` | Deletes what was built |
+| `NMK` | Fabrique tout |
+| `NMK TEST` | Vérifie les deux fichiers |
+| `NMK INSTALL` | Vérifie les deux fichiers, puis les copie dans `C:\DOS` |
+| `NMK INSTALL DEST=D:\` | Les copie ailleurs |
+| `NMK CLEAN` | Efface ce qui a été fabriqué |
 
-`NMAKE` works too, but leaves less memory for the compiler. Unlike `NMAKE`, `NMK` goes on after an error: read the end of its output. `NMK INSTALL` is safe either way, and copies nothing if a check fails.
+`NMAKE` convient aussi, mais laisse moins de mémoire au compilateur. Contrairement à `NMAKE`, `NMK` continue après une erreur : lisez la fin de ce qu'il affiche. `NMK INSTALL` est sûr dans les deux cas : il ne copie rien si une vérification échoue.
 
-| File | Contents |
+| Fichier | Contenu |
 |---|---|
-| `FRMAC.ASM` | The keyboard: layout, dead keys, Shift and Option logic |
-| `KEYBDEF.INC` | Macros that write the format expected by `KEYB` |
-| `VERIF.C` | The checking program |
-| `INSTALL.BAT` | Used by `NMK INSTALL` |
+| `FRMAC.ASM` | Le clavier : disposition, touches mortes, rôle de Maj et d'Option |
+| `KEYBDEF.INC` | Les macros qui écrivent le format attendu par `KEYB` |
+| `VERIF.C` | Le programme de vérification |
+| `INSTALL.BAT` | Utilisé par `NMK INSTALL` |
 
-## Changing a key
+## Changer une touche
 
-Edit its line in `FRMAC.ASM`:
+Modifiez sa ligne dans `FRMAC.ASM` :
 
 ```asm
-        beginKeys THIRD_SHIFT           ; right Option
+        beginKeys THIRD_SHIFT           ; Option droite
         key     K_5, '{'
 ```
 
-Then make the same change in the `layout[]` table of `VERIF.C`. That table is written separately on purpose: a slip in one of them shows up in `NMK TEST`.
+Faites ensuite le même changement dans la table `layout[]` de `VERIF.C`. Cette table est écrite à part exprès : une faute dans l'une des deux apparaît avec `NMK TEST`.
 
-## Checking
+## Vérification
 
-`VERIF` reads a file the way `KEYB` does, without installing it. It checks every length and address, runs the state logic for all 127 key codes in both code pages, and compares the result with the expected layout. The exit code is 0 if everything is right.
+`VERIF` lit un fichier comme le fait `KEYB`, sans l'installer. Il contrôle les longueurs et les adresses, exécute la logique du clavier pour les 127 codes de touche dans les deux pages de codes, et compare le résultat à la disposition attendue. Le code de retour est 0 si tout va bien.
 
 ```
-C:\>VERIF /T FRMAC.SYS          also shows the table of keys
-C:\>VERIF /N FRMACN.SYS         for the version without the swap
+C:\>VERIF /T FRMAC.SYS          affiche aussi la table des touches
+C:\>VERIF /N FRMACN.SYS         pour la version sans échange
 ```
 
-## License
+## Licence
 
-Derived from `KDFNOW.ASM` and `KDFFR189.ASM`, from the MS-DOS 4.0 sources, (c) Microsoft Corporation, MIT license.
+Dérivé de `KDFNOW.ASM` et `KDFFR189.ASM`, issus des sources de MS-DOS 4.0, (c) Microsoft Corporation, licence MIT.
